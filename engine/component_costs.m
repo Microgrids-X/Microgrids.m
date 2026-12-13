@@ -75,6 +75,6 @@ end
 cost_factors.salvage = -salvage_effective*discount_factors(mg_lifetime);
 
 % Total cost, i.e. net present cost:
-cost_factors.total = sum(struct2array(cost_factors)); % sum all fields
+cost_factors.total = sum([struct2cell(cost_factors){:}]); % sum all fields
 
 end

@@ -10,16 +10,16 @@ cols = {'Initial', 'Replacement', 'OM', 'Fuel', 'Salvage', 'Total'};
 
 if nargin >= 2
     mode = varargin{1};
-else 
+else
     mode = "array";
 end
 
 % Create cost array: one row per component, with system's total as last row
 tab = zeros(ncomp + 1,6);
-tab(1,:) = struct2array(mg_costs.gen);
-tab(2,:) = struct2array(mg_costs.bat);
-tab(3,:) = struct2array(mg_costs.pv);
-tab(ncomp+1,:) = struct2array(mg_costs.sys);
+tab(1,:) = [struct2cell(mg_costs.gen){:}];
+tab(2,:) = [struct2cell(mg_costs.bat){:}];
+tab(3,:) = [struct2cell(mg_costs.pv){:}];
+tab(ncomp+1,:) = [struct2cell(mg_costs.sys){:}];
 
 % move total cost column as last column:
 tab = tab(:, [2,3,4,5,6,1]);
