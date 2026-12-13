@@ -1,31 +1,12 @@
 function [costs] = sim_economics(mg, oper_stats)
 % SIM_ECONOMICS  Simulate economic performance  given operational statistics
 % inputs: mg, oper_stats (from aggregate_oper)
-% output: costs structure with:
-% - LCOE
-% - NPC
-% - table of cost factors
+% output: costs structure with fields:
+% - lcoe ($/kWh)
+% - npc: Net Present Cost (present $)
+% - crf: Capital Recovery Factor, to annualize NPCs (year^-1)
 % - sys: cost factors for the entire system
-% - cost factors per component: gen, bat, pv
-
-%% Prepare table of costs:
-% - one line per component, with one last line for total
-% - one column for each cost component: Initial investment, Replacement,
-%   O&M, Fuel, Salvage, and Sum (i.e. NPC of component)
-table_rows = {"Generator" "Battery" "Solar PV" "System"};
-RGEN = 1;
-RBAT = 2;
-RPV = 3;
-RSYS = 4;
-table_cols = {"Initial" "Replacement" "O&M" "Fuel" "Salvage" "Total by component"};
-CINI = 1;
-CREP = 2;
-COM = 3;
-CFUE = 4;
-CSAL = 5;
-CTOT = 6;
-costs_table = zeros(RSYS, CTOT);
-
+% - gen, bat, pv: cost factors for each component
 
 %% Discount and Capital Recovery factors
 
@@ -60,9 +41,6 @@ gen_costs = component_costs(mg.project, lifetime,...
                             investment, replacement, salvage,...
                             om_annual, fuel_annual);
 
-costs_table(RGEN, :) = gen_costs;
-
-
 %% Costs of the Battery
 
 rating = mg.bat.energy_rated;
@@ -80,9 +58,6 @@ bat_costs = component_costs(mg.project, lifetime,...
                             investment, replacement, salvage,...
                             om_annual, fuel_annual);
 
-costs_table(RBAT, :) = bat_costs;
-
-
 %% Costs of the Solar PV plant
 
 rating = mg.pv.power_rated;
@@ -99,39 +74,30 @@ pv_costs = component_costs(mg.project, lifetime,...
                            investment, replacement, salvage,...
                            om_annual, fuel_annual);
 
-costs_table(RPV, :) = pv_costs;
-
-
-%% Costs for the entire system (sum of all components)
-sys_costs = gen_costs + bat_costs + pv_costs;
-assert(all(abs(sys_costs - sum(costs_table, 1)') < 1e-10)); % check consistency of the summation
-costs_table(RSYS, 1:end) = sys_costs;
+%% Costs for the entire system = sum of all components
+sys_costs = cell2struct(num2cell(struct2array(gen_costs) + ...
+                                 struct2array(bat_costs) + ...
+                                 struct2array(pv_costs) )', ...
+                        fieldnames(gen_costs));
 
 % Net Present Cost of the system:
-NPC = sys_costs(CTOT);
+NPC = sys_costs.total;
 
 % Cost of energy (LCOE)
 annualized_cost = NPC * CRF;
 LCOE = annualized_cost / oper_stats.load.Eserv;
 
-%% Cost output structure:
+%% Microgrid hierarchical costs output structure:
 
-% Cost factors stored as structure of cost factors:
+% Top-level figures: NPC and LCOE (+ CRF for easy conversion to annualized costs)
+costs.lcoe = LCOE;
+costs.npc = NPC;
+costs.crf = CRF;
+
+% Cost factors details for total system + for each component:
+costs.sys = sys_costs;
 costs.gen = gen_costs;
 costs.bat = bat_costs;
 costs.pv = pv_costs;
-costs.sys = sys_costs;
-
-% Cost factors as a table:
-
-costs.table = costs_table;
-costs.table_rows = table_rows;
-costs.table_cols = table_cols;
-
-% NPC and LCOE (+ CRF for easy conversion to annualized costs)
-costs.CRF = CRF; % y^-1 (perhaps CRF should belong to mg description?)
-costs.LCOE = LCOE;
-costs.annualized_cost = annualized_cost;
-costs.NPC = NPC;
 
 end % function

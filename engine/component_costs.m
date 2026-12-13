@@ -12,22 +12,16 @@ function [cost_factors] = component_costs(mg_project, lifetime, ...
 % - om_annual: nominal O&M cost per year
 % - fuel_annual: nominal total cost of fuel per year
 %
-% Output: cost factors, a vector of 6 costs:
-% 1. Initial investment cost ($)
-% 2. Replacement(s) cost ($)
-% 3. O&M over microgrid project lifetime ($)
-% 4. Fuel cost over microgrid project lifetime ($)
-% 5. Salvage cost (negative)
-% 6. Total (initial + replacement + O&M + fuel + salvage), i.e. NPC for component
+% Output: cost_factors structure with 6 fields:
+% total:       total cost (initial + replacement + O&M + fuel + salvage), i.e. NPC for component
+% investment:  initial investment cost
+% replacement: replacement(s) cost
+% om:          operation & maintenance (O&M) cost
+% fuel:        fuel cost
+% salvage:     salvage cost (negative)
 
-CINI = 1;
-CREP = 2;
-COM = 3;
-CFUE = 4;
-CSAL = 5;
-CTOT = 6;
-
-cost_factors = zeros(CTOT,1);
+% Init null cost_factors structure (to fix field order):
+cost_factors = struct('total', 0, 'investment', 0, 'replacement', 0, 'om', 0, 'fuel', 0, 'salvage', 0);
 
 % Microgrid project parameters:
 mg_lifetime = mg_project.lifetime; % (y)
@@ -42,11 +36,11 @@ end
 sum_discounts = sum(discount_factors); % (y)
 
 % Initial investment:
-cost_factors(CINI) = investment;
+cost_factors.investment = investment;
 
-% Operation and maintenance cost
-cost_factors(COM) = om_annual * sum_discounts;
-cost_factors(CFUE) = fuel_annual * sum_discounts;
+% Operation & maintenance cost and fuel cost
+cost_factors.om = om_annual * sum_discounts;
+cost_factors.fuel = fuel_annual * sum_discounts;
 
 %% Replacement and salvage:
 
@@ -60,9 +54,9 @@ for i = 1:replacements_number
 end
 
 if replacements_number == 0
-    cost_factors(CREP) = 0;
+    cost_factors.replacement = 0;
 else
-    cost_factors(CREP) = replacement * sum(replacement_factors);
+    cost_factors.replacement = replacement * sum(replacement_factors);
 end
 
 % Effective salvage value (considering the remaining lifetime of the component
@@ -78,9 +72,9 @@ else % infinite lifetime (e.g. for generator of size 0)
 end
 
 % salvage cost with discount:
-cost_factors(CSAL) = -salvage_effective*discount_factors(mg_lifetime);
+cost_factors.salvage = -salvage_effective*discount_factors(mg_lifetime);
 
 % Total cost, i.e. net present cost:
-cost_factors(CTOT) = sum(cost_factors);
+cost_factors.total = sum(struct2array(cost_factors)); % sum all fields
 
 end

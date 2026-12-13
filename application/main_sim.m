@@ -1,6 +1,6 @@
 % Application script: evaluate the performance of microgrid project
 % (using `sim_mg`)
-% Pierre Haessig, 2023
+% Pierre Haessig, 2026
 
 % add the microgrid simulator to path:
 mg_path = [ '..' filesep 'engine'];
@@ -22,32 +22,37 @@ mg.pv.power_rated  = x(3);
 
 %% Run Microgrid simulation:
 
-[costs oper_stats oper_traj] = sim_mg(mg);
+[costs, oper_stats, oper_traj] = sim_mg(mg);
 
 %% Display simulation results
 
-disp("Cost table (M$):")
-disp(costs.table/1e6)
-fprintf("LCOE: %.4f $/kWh\n", costs.LCOE)
+fprintf("LCOE: %.3f $/MWh\n", costs.lcoe*1000)
 fprintf("Shed rate: %.4f%%\n", oper_stats.load.shedRate*100)
 fprintf("Renew. rate: %.2f%%\n", oper_stats.renewRate*100)
 fprintf("Fuel: %.3f kl/y\n", oper_stats.gen.fuel/1e3)
 
-save_cost_mat = 0;
+% Display detailed cost table:
+disp("Cost table (M$):")
+if exist("table", "file")
+    cost_table = cost_struct2table(costs, "table")/1e6;
+else
+    cost_table = cost_struct2table(costs, "array")/1e6;
+end
+disp(cost_table)
+
+save_cost_mat = false;
 
 if save_cost_mat
-  fname = "current.xlsx"
-  disp(["Saving cost matrix: " fname])
-  sheet = "costs";
-  xlswrite(fname, {"Costs (M$)"}, sheet, "A1");
-  xlswrite(fname, costs.cmat/1e6, sheet, "B2:G5");
-  xlswrite(fname, costs.cmat_cols, sheet, "B1:G1");
-  xlswrite(fname, costs.cmat_rows', sheet, "A2:A5");
-  
-  % TODO: also save the CRF, the sizing, and all oper_stats in other sheets
+  fname = "results.xlsx";
+  fprintf("Saving cost table and sizing to %s\n", fname);
+  writetable(cost_table, fname, Sheet="costs", WriteRowNames=true)
+  x_cell = [{'Generator', 'Battery', 'Solar PV'};
+            num2cell(x)];
+  writecell(x_cell, fname, Sheet="sizing")
+  % TODO: also save the CRF and all oper_stats in other sheets
 end
 
-%% Show trajetories:
+%% Show trajectories:
 
 % which period to zoom on:
 t0 = 100; % days
