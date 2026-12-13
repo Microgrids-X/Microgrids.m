@@ -9,7 +9,6 @@ Repository structure:
 
 Running the example scripts in the `application` folder (or any other) requires having the `engine` folder in the [Matlab search path](https://www.mathworks.com/help/matlab/matlab_env/what-is-the-matlab-search-path.html). For convenience, this is done a the beginning of each `main_*.m` script by calling `addpath`, but this can be removed once/if it's already done.
 
-
 ## Description of Microgrids.m
 
 <img alt="Microgrid sizing illustration" src="https://github.com/Microgrids-X/Microgrids-artwork/raw/main/svg/microgrid_sizing.svg" width="250px">
@@ -42,9 +41,11 @@ See the [application](application) folder for an example which walks through:
 
 ## Matlab/Octave compatibility
 
-The code is meant to run both on Matlab and Octave, under Windows and Linux.
+The code is meant to run both on Matlab and [Octave](https://octave.org/)under Windows and Linux.
 
 The bash script [Matlab_code_check.sh](Matlab_code_check.sh) can search for some incompatible code patterns.
+
+Still, there is a special `octave` branch.
 
 ### Warning on performance difference
 
