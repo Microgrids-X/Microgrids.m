@@ -64,6 +64,15 @@ mg.pv.salvage_price_ratio = 1.0; % salvage price, relative to initial investment
 
 mg.pv.lifetime = 25; % lifetime (y)
 
+% Wind power generation
+mg.wind.power_rated = 900; % rated power (kW)
+ws_gain = 1.059; % ratio of Ile de Sein mast's mean /PVGIS' mean
+mg.wind.wind_speed = ws_gain*data(1:8760,3)'; % wind speed (m/s), calibrated against mast measurement
+
+mg.wind.investment_price = 3500; % initial investment price ($/kW)
+mg.wind.om_price = 100; % operation and maintenance price ($/kW/y)
+mg.wind.lifetime = 25; % lifetime (y)
+
 end
 
 
