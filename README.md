@@ -3,6 +3,8 @@
 The Microgrids.m package allows simulating the energetic operation of an isolated microgrid,
 returning economic and operation indicators.
 
+BLANK VERSION (for 2nd year Microgrid optimization week)
+
 Repository structure:
 - [engine](engine) folder: all the application-independant code
 - [application](application) folder: one Microgrid project example, to be adapted by the user to its own application case

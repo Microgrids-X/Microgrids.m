@@ -13,29 +13,21 @@ function [costs] = sim_economics(mg, oper_stats)
 mg_lifetime = mg.project.lifetime; % (y)
 discount_rate = mg.project.discount_rate; % in [0,1]
 
-% Discount factor for each year of the project:
-discount_factors = zeros(mg_lifetime,1);
-for i = 1:mg_lifetime
-    discount_factors(i) = 1/(1 + discount_rate)^i;
-end
-
-% Sum of discount is like an effective project lifetime:
-sum_discounts = sum(discount_factors); % (y)
 % Capital Recovery Factor
-CRF = 1/sum_discounts; % (y^-1)
+CRF = 0; % (y^-1)
 
 
 %% Costs of the Dispatchable generator (e.g. Diesel)
 
 rating = mg.gen.power_rated;
 % effective lifetime of the generator:
-lifetime = mg.gen.lifetime_hours / oper_stats.gen.hours; % h / (h/y) → y
+lifetime = 10; % y TO BE CHANGED
 % nominal costs:
 investment = mg.gen.investment_price * rating;
 replacement = investment * mg.gen.replacement_price_ratio;
 salvage = investment * mg.gen.salvage_price_ratio;
-om_annual = mg.gen.om_price_hours * oper_stats.gen.hours * rating;
-fuel_annual = mg.gen.fuel_price * oper_stats.gen.fuel;
+om_annual = mg.gen.om_price_hours * 1000 * rating; % annual OM cost, to BE CHANGED
+fuel_annual = mg.gen.fuel_price * 0;  % annual fuel cost, to BE CHANGED
 % conversion to net present cost factors
 gen_costs = component_costs(mg.project, lifetime,...
                             investment, replacement, salvage,...
@@ -45,8 +37,7 @@ gen_costs = component_costs(mg.project, lifetime,...
 
 rating = mg.bat.energy_rated;
 % effective lifetime of the battery (calendar and cycling):
-lifetime = min([mg.bat.lifetime_calendar, ...
-                mg.bat.lifetime_cycles/oper_stats.bat.cycles]);
+lifetime = 10; % y TO BE CHANGED
 % nominal costs:
 investment = mg.bat.investment_price * rating;
 replacement = investment * mg.bat.replacement_price_ratio;
@@ -62,7 +53,7 @@ bat_costs = component_costs(mg.project, lifetime,...
 
 rating = mg.pv.power_rated;
 % lifetime of PV plant
-lifetime = mg.pv.lifetime;
+lifetime = 10; % y TO BE CHANGED
 % nominal costs:
 investment = mg.pv.investment_price * rating;
 replacement = investment * mg.pv.replacement_price_ratio;

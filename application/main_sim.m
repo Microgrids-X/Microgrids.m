@@ -8,7 +8,7 @@ addpath(mg_path)
 
 
 % Sizing under test:
-x = [1800 9000 6000]; % "Base" case
+x = [1000 1000 1000]; % "Base" case
 
 % Base Microgrid description:
 mg = define_mg; % Ouessant 2016 data
@@ -60,4 +60,4 @@ t1 = t0 + 5;
 %t0 = 0;
 %t1 = t0+365;
 
-plot_traj(mg, oper_traj, t0, t1)
+%plot_traj(mg, oper_traj, t0, t1)
